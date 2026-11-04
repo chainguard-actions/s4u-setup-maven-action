@@ -166,7 +166,7 @@ runs:
         ssh-key: '${{ inputs.checkout-ssh-key }}'
         lfs: '${{ inputs.checkout-lfs }}'
 
-    - uses: chainguard-actions/actions-setup-java@4abbff4c3bfc93084ea2ff1796c8b4e0c255e47d
+    - uses: chainguard-actions/actions-setup-java@0153d1515b515896f5ce3a863d5566ebbd5a67df
       with:
         overwrite-settings: false
         java-version: '${{ inputs.java-version }}'

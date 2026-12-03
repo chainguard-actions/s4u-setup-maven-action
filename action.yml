@@ -187,12 +187,12 @@ runs:
       shell: bash
       id: current-maven
 
-    - uses: chainguard-actions/stcarolas-setup-maven@92265dbea92fcd018a3a2469e03d190cb6904569 # v5.1
+    - uses: chainguard-actions/stcarolas-setup-maven@b50d6f52e62434f9da33b89891d145596a81d2da # v5.1
       if: inputs.maven-version != steps.current-maven.outputs.version
       with:
         maven-version: '${{ inputs.maven-version }}'
 
-    - uses: s4u/maven-settings-action@4cfd36368400327fd45dcb28f190ae7b85533deb # v4.1.0
+    - uses: chainguard-actions/s4u-maven-settings-action@83eb0f1aa200518739ba0a3004444ac505ec2b82 # v4.1.0
       with:
         servers: '${{ inputs.settings-servers }}'
         mirrors: '${{ inputs.settings-mirrors }}'

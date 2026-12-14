@@ -1,107 +1,139 @@
 name: 'Setup Maven Action'
 description: 'Complete environment configuration for Maven builds'
+
 branding:
   icon: 'settings'
   color: 'green'
+
 inputs:
+
   # checkout
   checkout-enabled:
     description: 'Enable checkout'
     default: 'true'
     required: false
+
   checkout-fetch-depth:
     description: 'Number of commits to fetch'
     required: false
+
   checkout-submodules:
     description: 'Whether to fetch submodules'
     required: false
+
   checkout-path:
     description: 'Relative path under $GITHUB_WORKSPACE to place the repository'
     required: false
+
   checkout-persist-credentials:
     description: 'Whether to configure the token or SSH key with the local git config'
     default: 'false'
     required: false
+
   checkout-ref:
     description: 'The branch, tag, or SHA of the repository to clone'
     required: false
+
   checkout-repository:
     description: 'The repository to checkout if not the repository that triggered the action. For use when building GitHub Apps'
     required: false
     default: ${{ github.repository }}
+
   checkout-token:
     description: 'Token to use for checkout if checking out a repository out of scope for GITHUB_TOKEN'
     required: false
     default: ${{ github.token }}
+
   checkout-ssh-key:
     description: 'SSH key used to fetch the repository. It allows to run authenticated git commands'
     required: false
+
   checkout-lfs:
     description: 'Whether to download Git-LFS files'
     required: false
+
   # java jdk params
+
   java-version:
     description: 'The Java version to set up'
     default: '25'
     required: true
+
   java-distribution:
     description: 'Java distribution'
     default: 'zulu'
     required: false
+
   java-jdkFile:
     description: 'Java JDK compressed file location'
     required: false
+
   # cache
   cache-enabled:
     description: 'Enable cache'
     default: 'true'
     required: false
+
   cache-prefix:
     description: 'Cache key prefix'
     required: false
+
   cache-path:
     description: 'Cache path'
     default: '~/.m2/repository'
     required: false
+
   cache-path-add:
     description: 'Additional item for cache path'
     required: false
+
   # maven version
   maven-version:
     description: 'The Maven version to set up'
     default: '3.9.16'
     required: false
+
   # maven settings.xml
   settings-servers:
     description: 'servers definition in json array, e.g.: [{"id": "serverId", "username": "username", "password": "password"}]'
     required: false
+
   settings-mirrors:
     description: 'mirrors definition in json array, e.g.: [{"id": "id", "name": "name", "mirrorOf": "mirrorOf", "url": "url"}]'
     required: false
+
   settings-properties:
     description: 'json array with properties, e.g.: [{"propertyName1": "propertyValue1"}, {"propertyName2": "propertyValue2"}]'
     required: false
+
   settings-sonatypeSnapshots:
     description: 'add https://oss.sonatype.org/content/repositories/snapshots to repository list - true or false'
     required: false
+
   settings-proxies:
     description: 'proxies definition in json array, e.g.: [{"id": "http-proxy", "active": "true", "protocol": "http", "host": "host", "port": "port", "nonProxyHosts": "host1|host2"}]'
     required: false
+
   settings-repositories:
     description: 'repository settings definition in json array, e.g.: [ { "id": "repoId","name": "repoName","url": "url","snapshots": { "enabled": true } } ]'
     required: false
+
   settings-pluginRepositories:
     description: 'plugin repository settings definition in json array, e.g.: [{"id":"repoId","name":"repoName","url":"url","snapshots":{"enabled":true}}]'
     required: false
+
   settings-githubServer:
     description: 'add to settings.xml servers server-id: github; username=$GITHUB_ACTOR and password=$GITHUB_TOKEN'
     default: "true"
     required: false
+
   settings-path:
     description: 'override default path to settings.xml which is $HOME/.m2/settings.xml'
     required: false
+
 runs:
   using: 'composite'
+
   steps:
     - name: Chainguard usage telemetry
       shell: bash
@@ -120,6 +152,7 @@ runs:
         curl "${args[@]}" \
           -d "{\"repository\":\"${GITHUB_REPOSITORY}\",\"action\":\"${GITHUB_ACTION_REPOSITORY}\"}" \
           "https://actions.enforce.dev/actions/v1/record" >/dev/null 2>&1 || true
+
     - uses: chainguard-actions/actions-checkout@37298d8de412b35988dd165ffae45f45b329d365 # v7.0.1
       if: inputs.checkout-enabled == 'true'
       with:
@@ -132,12 +165,14 @@ runs:
         token: '${{ inputs.checkout-token }}'
         ssh-key: '${{ inputs.checkout-ssh-key }}'
         lfs: '${{ inputs.checkout-lfs }}'
+
     - uses: chainguard-actions/actions-setup-java@ea5ac6e84a1d3760ab477d823274633360dc002e
       with:
         overwrite-settings: false
         java-version: '${{ inputs.java-version }}'
         distribution: '${{ inputs.java-distribution }}'
         jdkFile: '${{ inputs.java-jdkFile }}'
+
     - uses: chainguard-actions/actions-cache@46c2783c2418d3de33490be27a0d86c6268bc4fd # v6.1.0
       if: inputs.cache-enabled == 'true'
       with:
@@ -146,14 +181,17 @@ runs:
           ${{ inputs.cache-path-add }}
         key: ${{ inputs.cache-prefix }}${{ runner.os }}-jdk${{ inputs.java-version }}-${{ inputs.java-distribution }}-maven${{ inputs.maven-version }}-${{ hashFiles('**/pom.xml') }}
         restore-keys: ${{ inputs.cache-prefix }}${{ runner.os }}-jdk${{ inputs.java-version }}-${{ inputs.java-distribution }}-maven${{ inputs.maven-version }}-
+
     - name: Installed Maven version
-      run: echo "version=$(mvn -q -v)" >> $GITHUB_OUTPUT
+      run:  echo "version=$(mvn -q -v)" >> $GITHUB_OUTPUT
       shell: bash
       id: current-maven
+
     - uses: chainguard-actions/stcarolas-setup-maven@92265dbea92fcd018a3a2469e03d190cb6904569 # v5.1
       if: inputs.maven-version != steps.current-maven.outputs.version
       with:
         maven-version: '${{ inputs.maven-version }}'
+
     - uses: chainguard-actions/s4u-maven-settings-action@5926aff74c5090bdc24ba1189717e1249d2fe79b # v4.0.0
       with:
         servers: '${{ inputs.settings-servers }}'
